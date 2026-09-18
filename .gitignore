@@ -1,0 +1,76 @@
+# =============================================================================
+# Agentic RAG — Git Ignore Configuration
+# =============================================================================
+
+# ── Secrets & Local Configuration (CRITICAL: NEVER COMMIT API KEYS) ───────────
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
+# ── Local SQLite Data & Runtime Logs ──────────────────────────────────────────
+data/*.db
+data/*.db-shm
+data/*.db-wal
+data/logs/
+data/*.log
+*.db
+*.sqlite
+*.sqlite3
+*.log
+
+# ── Exported & Temporary Reports ──────────────────────────────────────────────
+*.csv
+rag_security_log.csv
+rag_security_audit_log.csv
+
+# ── Python Cache & Bytecode ───────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# ── Pytest, Coverage & Testing Artifacts ──────────────────────────────────────
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+.hypothesis/
+
+# ── Virtual Environments ──────────────────────────────────────────────────────
+venv/
+.venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# ── IDEs, OS & Editor Artifacts ───────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini

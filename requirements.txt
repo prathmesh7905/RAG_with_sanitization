@@ -1,0 +1,30 @@
+# Agentic RAG — Python Dependencies
+
+# GUI Desktop Framework
+customtkinter>=5.2.2
+Pillow>=10.0.0
+
+# LLM & AI Grounding (Google Gemini)
+google-generativeai>=0.7.0
+
+# Backend & Edge Functions (Supabase)
+supabase>=2.4.0
+httpx>=0.27.0
+
+# File Ingestion & Security Sanitization
+pymupdf>=1.24.0          # PDF active-content scrubbing & text extraction (fitz)
+python-docx>=1.1.0       # Microsoft Word DOCX parsing & macro scanning
+magika>=0.5.1            # Google Magika AI-powered magic-bytes file identification
+chardet>=5.2.0           # Text encoding auto-detection
+
+# Telemetry, Data Visualization & Charts
+matplotlib>=3.8.0
+pandas>=2.2.0
+
+# Utilities & Tokenization
+python-dotenv>=1.0.0
+tiktoken>=0.7.0          # Token counting for sliding window chunking
+aiohttp>=3.9.0
+
+# Testing & Quality Assurance
+pytest>=8.0.0
