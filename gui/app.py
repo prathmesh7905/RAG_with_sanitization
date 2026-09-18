@@ -202,12 +202,41 @@ class RAGApp(ctk.CTk):
         self._query_tab.pack(fill="both", expand=True)
 
         self._dashboard_tab: DashboardTab | None = None
+        self._is_closing = False
+        self.protocol("WM_DELETE_WINDOW", self._on_closing)
+
+    def _on_closing(self):
+        """Clean shutdown: release figures, close database, and terminate process immediately."""
+        self._is_closing = True
+        try:
+            import matplotlib.pyplot as plt
+            plt.close("all")
+        except Exception:
+            pass
+
+        try:
+            from services import logger
+            logger.close()
+        except Exception:
+            pass
+
+        try:
+            self.quit()
+            self.destroy()
+        except Exception:
+            pass
+
+        # Terminate any remaining threads and release terminal immediately
+        import os
+        os._exit(0)
 
     def _bind_shortcuts(self):
         self.bind_all("<Control-Shift-D>", self._toggle_dashboard)
         self.bind_all("<Control-Shift-d>", self._toggle_dashboard)
 
     def _toggle_dashboard(self, event=None):
+        if self._is_closing:
+            return
         tab_name = "  📊  Security Dashboard  "
         if not self._dashboard_unlocked:
             self._tabview.add(tab_name)
@@ -221,30 +250,50 @@ class RAGApp(ctk.CTk):
             threading.Thread(target=self._dashboard_tab.refresh, daemon=True).start()
 
     def _check_services(self):
+        if self._is_closing:
+            return
         threading.Thread(target=self._ping_all, daemon=True).start()
+        # Schedule periodic re-check so newly started services turn green automatically
+        self.after(8000, self._check_services)
 
     def _ping_all(self):
+        if self._is_closing:
+            return
         results = {
             "Ollama":   self._ping_ollama(),
             "Supabase": self._ping_supabase(),
             "Gemini":   self._ping_gemini(),
         }
-        self.after(0, self._update_indicators, results)
+        if not self._is_closing:
+            try:
+                self.after(0, self._update_indicators, results)
+            except Exception:
+                pass
 
     def _ping_ollama(self) -> bool:
-        try:
-            req = urllib.request.Request(f"{OLLAMA_BASE_URL}/api/tags", method="GET")
-            with urllib.request.urlopen(req, timeout=5) as resp:
-                import json as _json
-                data = _json.loads(resp.read())
-                return isinstance(data.get("models"), list)
-        except Exception:
-            return False
+        # Check normalized URL first, then fallback
+        base_urls = [OLLAMA_BASE_URL.rstrip("/")]
+        if "127.0.0.1" in OLLAMA_BASE_URL:
+            base_urls.append(OLLAMA_BASE_URL.replace("127.0.0.1", "localhost").rstrip("/"))
+        elif "localhost" in OLLAMA_BASE_URL:
+            base_urls.append(OLLAMA_BASE_URL.replace("localhost", "127.0.0.1").rstrip("/"))
+
+        for base in base_urls:
+            try:
+                req = urllib.request.Request(f"{base}/api/tags", method="GET")
+                with urllib.request.urlopen(req, timeout=2.5) as resp:
+                    import json as _json
+                    data = _json.loads(resp.read())
+                    if isinstance(data.get("models"), list):
+                        return True
+            except Exception:
+                continue
+        return False
 
     def _ping_supabase(self) -> bool:
         try:
             req = urllib.request.Request(SUPABASE_URL, method="GET")
-            with urllib.request.urlopen(req, timeout=5):
+            with urllib.request.urlopen(req, timeout=3.5):
                 return True
         except Exception as exc:
             return "HTTP Error" in str(exc)
@@ -262,6 +311,9 @@ class RAGApp(ctk.CTk):
             return False
 
     def _update_indicators(self, results: dict[str, bool]):
+        if self._is_closing or not self.winfo_exists():
+            return
         for name, ok in results.items():
             colour = _SUCCESS if ok else _DANGER
-            self._indicators[name].configure(text_color=colour)
+            if name in self._indicators and self._indicators[name].winfo_exists():
+                self._indicators[name].configure(text_color=colour)

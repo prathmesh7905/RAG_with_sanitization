@@ -176,3 +176,16 @@ def export_csv(output_path: str) -> int:
         writer.writeheader()
         writer.writerows(rows)
     return len(rows)
+
+
+def close() -> None:
+    """Close active SQLite connection on shutdown."""
+    global _conn
+    with _lock:
+        if _conn is not None:
+            try:
+                _conn.close()
+            except Exception:
+                pass
+            _conn = None
+

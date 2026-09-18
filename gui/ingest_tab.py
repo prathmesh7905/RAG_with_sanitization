@@ -276,10 +276,14 @@ class IngestTab(ctk.CTkFrame):
     # ── UI State Update Handlers ───────────────────────────────────────────────
 
     def _set_progress(self, done: int, total: int, label: str):
+        if not self.winfo_exists():
+            return
         self._progress.set(done / total if total else 0)
         self._progress_label.configure(text=label)
 
     def _done(self, total: int):
+        if not self.winfo_exists():
+            return
         self._progress.set(1)
         self._progress_label.configure(
             text=f"Batch complete: processed {total} document(s)",
@@ -293,8 +297,11 @@ class IngestTab(ctk.CTkFrame):
 
     def _append_log(self, text: str, color: str = _TEXT_MAIN):
         def _update():
+            if not self.winfo_exists():
+                return
             self._log_box.configure(state="normal")
             self._log_box.insert("end", text + "\n")
             self._log_box.configure(state="disabled")
             self._log_box.see("end")
-        self.after(0, _update)
+        if self.winfo_exists():
+            self.after(0, _update)

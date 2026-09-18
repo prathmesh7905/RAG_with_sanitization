@@ -275,6 +275,8 @@ class QueryTab(ctk.CTkFrame):
     # ── UI State Update Handlers ───────────────────────────────────────────────
 
     def _set_badge(self, label: str, note: str = ""):
+        if not self.winfo_exists():
+            return
         if label == "SAFE":
             self._badge.configure(
                 text=f" ✅ Verified Safe{note} ",
@@ -289,6 +291,8 @@ class QueryTab(ctk.CTkFrame):
             )
 
     def _set_response(self, text: str):
+        if not self.winfo_exists():
+            return
         self._response_box.configure(state="normal")
         self._response_box.delete("0.0", "end")
         if text:
@@ -296,6 +300,8 @@ class QueryTab(ctk.CTkFrame):
         self._response_box.configure(state="disabled")
 
     def _show_blocked(self, layer: str, reason: str):
+        if not self.winfo_exists():
+            return
         self._set_badge("BLOCKED")
         self._set_response(
             f"🚫 [SECURITY GATEWAY BLOCKED]\n\n"
@@ -307,12 +313,16 @@ class QueryTab(ctk.CTkFrame):
         self._done()
 
     def _show_error(self, msg: str):
+        if not self.winfo_exists():
+            return
         self._set_badge("SAFE")
         self._set_response(f"⚠️ [SYSTEM NOTICE]\n\n{msg}")
         self._spinner.configure(text="")
         self._done()
 
     def _show_answer(self, answer: str, sources: list[str], chunks_used: int):
+        if not self.winfo_exists():
+            return
         self._set_response(answer)
         self._spinner.configure(
             text=f"✨ Synthesized from {chunks_used} relevant chunk(s)",
@@ -325,6 +335,8 @@ class QueryTab(ctk.CTkFrame):
         self._done()
 
     def _done(self):
+        if not self.winfo_exists():
+            return
         self._asking = False
         self._ask_btn.configure(
             state="normal",

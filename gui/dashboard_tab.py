@@ -250,21 +250,29 @@ class DashboardTab(ctk.CTkFrame):
 
     def refresh(self):
         try:
+            if not self.winfo_exists():
+                return
             counts  = logger.get_label_counts()
             hourly  = logger.get_hourly_counts(hours=24)
             daily   = logger.get_block_rate_by_day(days=7)
             logs    = logger.get_all_logs(limit=500)
-            self.after(0, self._update_ui, counts, hourly, daily, logs)
+            if self.winfo_exists():
+                self.after(0, self._update_ui, counts, hourly, daily, logs)
         except Exception as exc:
             log.error("Dashboard refresh error: %s", exc)
 
     def _update_ui(self, counts, hourly, daily, logs):
-        self._update_stats(counts)
-        self._draw_pie(counts)
-        self._draw_line(hourly)
-        self._draw_bar(daily)
-        self._chart_canvas.draw()
-        self._update_log_table(logs)
+        if not self.winfo_exists():
+            return
+        try:
+            self._update_stats(counts)
+            self._draw_pie(counts)
+            self._draw_line(hourly)
+            self._draw_bar(daily)
+            self._chart_canvas.draw()
+            self._update_log_table(logs)
+        except Exception as exc:
+            log.debug("Dashboard UI update skipped: %s", exc)
 
     # ── Render Stat Values ─────────────────────────────────────────────────────
 

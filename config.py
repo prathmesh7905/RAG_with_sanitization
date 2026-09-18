@@ -67,7 +67,13 @@ def is_supabase_configured() -> bool:
 
 
 # ── Ollama ────────────────────────────────────────────────────────────────────
-OLLAMA_BASE_URL: str = _get_val("OLLAMA_BASE_URL", "http://localhost:11434")
+_raw_ollama_url = _get_val("OLLAMA_BASE_URL", "http://127.0.0.1:11434")
+# Normalize localhost to 127.0.0.1 on Windows to bypass 2-second IPv6 ::1 resolution delay
+if "://localhost" in _raw_ollama_url:
+    OLLAMA_BASE_URL: str = _raw_ollama_url.replace("://localhost", "://127.0.0.1")
+else:
+    OLLAMA_BASE_URL: str = _raw_ollama_url
+
 OLLAMA_MODEL: str    = _get_val("OLLAMA_MODEL", "qwen2.5:3b")
 
 
